@@ -115,10 +115,12 @@
 
 1. 安装[微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)
 2. 「导入项目」→ 选择本目录
-3. 在 `project.config.json` 中把 AppID 换成你自己的
+3. 将 `project.config.json` 中的 `"appid": "YOUR_APPID"` 占位值替换为你自己的小程序 AppID；占位值不能直接用于真机预览或上传
 4. 编译运行
 
 无需 `npm install`，无需构建步骤。
+
+提交公开仓库前，将 `appid` 恢复为 `YOUR_APPID`，不要把个人 AppID、AppSecret 或其他密钥写入公共配置。替换当前文件不会清除 Git 历史中的旧值；如需处理已推送的历史提交，应单独评估，不自动改写历史。
 
 真机使用前，请在小程序管理后台配置《用户隐私保护指引》，声明**摄像头**和**相册（写入）**用途。未配置时，`wx.saveImageToPhotosAlbum` 等接口可能返回 `errno 112`。
 
