@@ -13,11 +13,10 @@
         <image
           class="crop-image"
           style="width:{{imageW}}px;height:{{imageH}}px;left:50%;top:50%;transform:translate(-50%,-50%) scaleX({{flipX ? -1 : 1}}) rotate({{rotation}}deg);"
-          src="{{sourcePath}}"
+          src="{{compareOriginal ? sourcePath : (previewPath || sourcePath)}}"
           mode="scaleToFill"
         ></image>
       </view>
-      <view class="filter-layer" style="background:{{filterColor}};opacity:{{compareOriginal ? 0 : filterAlpha}};"></view>
       <view class="crop-grid">
         <view class="crop-grid-v crop-grid-v1"></view>
         <view class="crop-grid-v crop-grid-v2"></view>
@@ -27,9 +26,30 @@
     </view>
     <view wx:if="{{!frameW}}" class="preview-loading">正在读取照片…</view>
     <view wx:if="{{compareOriginal}}" class="compare-badge">原图对比</view>
+    <view wx:if="{{previewLoading && !compareOriginal}}" class="preview-status">正在更新效果…</view>
   </view>
 
-  <view class="editor-hint">拖动画面调整构图，双指缩放；旋转和镜像会同步到导出照片。按住下方按钮可对比原图。</view>
+  <view wx:if="{{editableOriginal}}" class="tone-bar tone-bar-applied">
+    <view class="tone-copy"><view class="tone-title">已保留原片，可反复调整</view><view class="tone-sub">调色从原片重算，保存不会重复叠色。</view></view>
+    <button class="tone-action" bindtap="restoreOriginal" disabled="{{saving || sourceLoading}}">恢复原片</button>
+  </view>
+  <view wx:elif="{{templateStyle && autoEnhanced}}" class="tone-bar tone-bar-applied">
+    <view class="tone-copy">
+      <view class="tone-title">这张照片已经调过色</view>
+      <view class="tone-sub">重新选择滤镜会在当前效果上叠加</view>
+    </view>
+  </view>
+  <view wx:elif="{{templateStyle}}" class="tone-bar {{templateApplied ? 'tone-bar-applied' : ''}}">
+    <view class="tone-copy">
+      <view class="tone-title">{{templateApplied ? '已套用模板色调' : '一键套用模板色调'}}</view>
+      <view class="tone-sub">{{templateStyleLabel}}{{templateApplied ? ' · 不满意可以改回原图' : ' · 更接近示例成片'}}</view>
+    </view>
+    <button wx:if="{{templateApplied}}" class="tone-action tone-reset" bindtap="resetTemplateStyle">改回原图</button>
+    <button wx:else class="tone-action" bindtap="applyTemplateStyle">套用</button>
+  </view>
+
+  <view wx:if="{{autoEnhanced}}" class="editor-hint">当前照片已经调过色；按住下方按钮可对比未叠加滤镜的效果。</view>
+  <view wx:else class="editor-hint">拖动画面调整构图，双指缩放；旋转和镜像会同步到导出照片。按住下方按钮可对比原图。</view>
 
   <view class="editor-section">
     <view class="editor-section-title">比例裁剪</view>
@@ -37,59 +57,80 @@
   </view>
 
   <view class="editor-section">
-    <view class="editor-section-title">方向调整</view>
-    <view class="tool-row">
-      <button class="editor-tool" bindtap="rotateLeft">左转 90°</button>
-      <button class="editor-tool" bindtap="rotateRight">右转 90°</button>
-      <button class="editor-tool" bindtap="flipImage">{{flipX ? '取消镜像' : '水平镜像'}}</button>
-    </view>
-    <view class="tool-row">
-      <button class="editor-tool {{canUndo ? '' : 'tool-disabled'}}" disabled="{{!canUndo}}" bindtap="undoEdit">撤销</button>
-      <button class="editor-tool {{canRedo ? '' : 'tool-disabled'}}" disabled="{{!canRedo}}" bindtap="redoEdit">重做</button>
-      <text class="tool-note">反复调整可回退最近 20 步</text>
-    </view>
-  </view>
-
-  <view class="crop-tools">
-    <view class="editor-section-title">手动缩放</view>
-    <view class="crop-tool-row">
-      <button class="crop-tool" data-delta="-0.2" bindtap="zoomCrop">缩小</button>
-      <text>当前 {{cropZoom}}×</text>
-      <button class="crop-tool" data-delta="0.2" bindtap="zoomCrop">放大</button>
-    </view>
+    <view class="editor-section-title">基础风格</view>
+    <scroll-view scroll-x class="choice-scroll"><view class="choice-row"><view wx:for="{{filterOptions}}" wx:key="value" class="choice-pill {{currentFilter === item.value ? 'choice-active' : ''}}" data-value="{{item.value}}" bindtap="selectFilter">{{item.label}}</view></view></scroll-view>
   </view>
 
   <view class="editor-section">
-    <view class="editor-section-title">基础风格</view>
-    <view wx:if="{{templateStyle}}" class="preset-row">
-      <button class="preset-button" bindtap="applyTemplateStyle">套用模板同款色调</button>
-      <text class="preset-note">{{templateStyleLabel}}</text>
-    </view>
-    <scroll-view scroll-x class="choice-scroll"><view class="choice-row"><view wx:for="{{filterOptions}}" wx:key="value" class="choice-pill {{currentFilter === item.value ? 'choice-active' : ''}}" data-value="{{item.value}}" bindtap="selectFilter">{{item.label}}</view></view></scroll-view>
-    <view wx:if="{{currentFilter !== 'original'}}" class="filter-level">
-      <view class="filter-level-head"><text>滤镜强度</text><text>{{filterLevel}}%</text></view>
-      <slider
-        class="filter-slider"
-        min="0"
-        max="100"
-        step="5"
-        value="{{filterLevel}}"
-        activeColor="#f2e9df"
-        backgroundColor="#5a514a"
-        block-color="#ffffff"
-        block-size="20"
-        bindchanging="changeFilterLevel"
-        bindchange="commitFilterLevel"
-      />
-    </view>
+    <view class="filter-level-head"><text>亮度 / 曝光</text><text>{{exposure}}</text></view>
+    <slider min="-100" max="100" step="1" value="{{exposure}}" data-field="exposure" bindchanging="changeAdjustment" bindchange="commitAdjustment" disabled="{{saving}}" activeColor="#f2e9df" backgroundColor="#5a514a" block-size="20" />
   </view>
+
+  <view class="more-toggle" bindtap="toggleMore">
+    <text>{{moreOpen ? '收起更多调整' : '更多调整：颜色、方向、强度'}}</text>
+    <text class="more-arrow">{{moreOpen ? '⌃' : '⌄'}}</text>
+  </view>
+
+  <block wx:if="{{moreOpen}}">
+    <view class="editor-section">
+      <view class="filter-level-head"><text>对比度</text><text>{{contrast}}</text></view>
+      <slider min="-100" max="100" step="1" value="{{contrast}}" data-field="contrast" bindchanging="changeAdjustment" bindchange="commitAdjustment" disabled="{{saving}}" activeColor="#f2e9df" backgroundColor="#5a514a" block-size="20" />
+      <view class="filter-level-head"><text>饱和度</text><text>{{saturation}}</text></view>
+      <slider min="-100" max="100" step="1" value="{{saturation}}" data-field="saturation" bindchanging="changeAdjustment" bindchange="commitAdjustment" disabled="{{saving}}" activeColor="#f2e9df" backgroundColor="#5a514a" block-size="20" />
+      <view class="filter-level-head"><text>色温 · 冷 / 暖</text><text>{{temperature}}</text></view>
+      <slider min="-100" max="100" step="1" value="{{temperature}}" data-field="temperature" bindchanging="changeAdjustment" bindchange="commitAdjustment" disabled="{{saving}}" activeColor="#f2e9df" backgroundColor="#5a514a" block-size="20" />
+    </view>
+    <view class="editor-section">
+      <view class="editor-section-title">方向调整</view>
+      <view class="tool-row">
+        <button class="editor-tool" bindtap="rotateLeft">左转 90°</button>
+        <button class="editor-tool" bindtap="rotateRight">右转 90°</button>
+        <button class="editor-tool" bindtap="flipImage">{{flipX ? '取消镜像' : '水平镜像'}}</button>
+      </view>
+      <view class="tool-row">
+        <button class="editor-tool {{canUndo ? '' : 'tool-disabled'}}" disabled="{{!canUndo}}" bindtap="undoEdit">撤销</button>
+        <button class="editor-tool {{canRedo ? '' : 'tool-disabled'}}" disabled="{{!canRedo}}" bindtap="redoEdit">重做</button>
+        <text class="tool-note">反复调整可回退最近 20 步</text>
+      </view>
+    </view>
+
+    <view class="crop-tools">
+      <view class="editor-section-title">手动缩放</view>
+      <view class="crop-tool-row">
+        <button class="crop-tool" data-delta="-0.2" bindtap="zoomCrop">缩小</button>
+        <text>当前 {{cropZoom}}×</text>
+        <button class="crop-tool" data-delta="0.2" bindtap="zoomCrop">放大</button>
+      </view>
+    </view>
+
+    <view wx:if="{{currentFilter !== 'original'}}" class="editor-section">
+      <view class="filter-level">
+        <view class="filter-level-head"><text>滤镜强度</text><text>{{filterLevel}}%</text></view>
+        <slider
+          class="filter-slider"
+          min="0"
+          max="100"
+          step="5"
+          value="{{filterLevel}}"
+          activeColor="#f2e9df"
+          backgroundColor="#5a514a"
+          block-color="#ffffff"
+          block-size="20"
+          bindchanging="changeFilterLevel"
+          bindchange="commitFilterLevel"
+        />
+      </view>
+    </view>
+  </block>
 
   <view class="editor-hint">比例、方向、色调和强度会写入导出的新照片，原始照片不会被修改。</view>
   <view class="editor-actions">
     <button class="secondary-button" bindtouchstart="startCompare" bindtouchend="endCompare" bindtouchcancel="endCompare">按住看原图</button>
-    <button class="primary-button {{saving ? 'button-disabled' : ''}}" bindtap="saveEdited">{{saving ? '保存中…' : '保存到相册'}}</button>
+    <button class="primary-button {{saving || sourceLoading ? 'button-disabled' : ''}}" bindtap="saveEdited" disabled="{{saving || sourceLoading}}">{{saving ? '保存中…' : (sourceLoading ? '读取原片中…' : '保存到相册')}}</button>
   </view>
   <canvas type="2d" id="editorCanvas" class="editor-canvas"></canvas>
+  <canvas type="2d" id="previewCanvas" class="editor-canvas"></canvas>
+  <canvas type="2d" id="baseCanvas" class="editor-canvas"></canvas>
   <view wx:if="{{errorMessage}}" class="editor-error" bindtap="handleErrorTap">
     <text class="editor-error-text">{{errorMessage}}</text>
     <text class="editor-error-close" catchtap="dismissError">×</text>

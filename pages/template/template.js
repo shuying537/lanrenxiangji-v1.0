@@ -1,6 +1,7 @@
 const { templates } = require('../../data/templates');
 const { isFavorite, toggleFavorite } = require('../../utils/storage');
 const { track } = require('../../utils/analytics');
+const { buildGuidePreview } = require('../../utils/guide');
 
 Page({
   data: {
@@ -8,6 +9,8 @@ Page({
     isFavorite: false,
     sampleBroken: false,
     notFound: false,
+    previewGuide: null,
+    sampleGuideVisible: true,
     labels: {
       favoriteOn: '♥',
       favoriteOff: '♡',
@@ -19,10 +22,18 @@ Page({
       conditions: '适用条件',
       fallback: '拍不好怎么办',
       steps: '拍摄时按步骤走',
+      quickWho: '适合谁',
+      quickEnv: '需要什么环境',
+      quickShoot: '拍摄方式',
+      quickTime: '用时',
+      quickTimeValue: '约 1 分钟',
       start: '开始拍摄',
       share: '分享给朋友',
       sampleTitle: '示例构图',
-      sampleNote: '先看人物和主体的大致位置，再打开相机照着摆。',
+      sampleNote: '框位与相机一致。先看大小和位置，再打开相机照着摆。',
+      sampleShowGuide: '看框位',
+      sampleHideGuide: '看示例',
+      missingImage: '示例图补拍中',
       missing: '没有找到这个模板，正在返回上一页。'
     }
   },
@@ -41,6 +52,7 @@ Page({
     }
     this.setData({
       template,
+      previewGuide: buildGuidePreview(template),
       isFavorite: isFavorite(template.id),
       sampleBroken: !template.sampleImage
     });
@@ -100,6 +112,10 @@ Page({
 
   onSampleError() {
     this.setData({ sampleBroken: true });
+  },
+
+  toggleSampleGuide() {
+    this.setData({ sampleGuideVisible: !this.data.sampleGuideVisible });
   },
 
   startCamera() {

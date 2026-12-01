@@ -6,10 +6,10 @@
 <view wx:if="{{work}}" class="detail-page">
   <view class="detail-stage">
     <image
-      wx:if="{{!work.imageBroken}}"
+      wx:if="{{!work.imageBroken || (showOriginal && work.originalPath)}}"
       class="detail-image"
       mode="aspectFit"
-      src="{{work.photoPath}}"
+      src="{{showOriginal && work.originalPath ? work.originalPath : work.photoPath}}"
       binderror="onImageError"
     ></image>
     <view wx:else class="detail-image-missing">{{labels.missingImage}}</view>
@@ -18,6 +18,8 @@
   <view class="detail-card">
     <view class="detail-title">{{template ? template.title : labels.title}}</view>
     <view class="detail-meta">{{work.ratioLabel}} · {{work.filterLabel}}</view>
+    <button wx:if="{{work.originalPath}}" class="secondary-button detail-share" bindtap="toggleOriginal" disabled="{{saving}}">{{showOriginal ? '返回成片' : '查看保留的原片'}}</button>
+    <view wx:if="{{work.originalPath}}" class="detail-meta">原片保存在本机，重新编辑会从原片重算。{{showOriginal ? '当前查看并保存原片。' : ''}}</view>
     <view class="detail-actions">
       <button
         wx:if="{{template}}"
@@ -25,14 +27,14 @@
         bindtap="shootAgain"
       >{{labels.shootAgain}}</button>
       <button
-        class="secondary-button detail-button {{work.imageBroken ? 'button-disabled' : ''}}"
+        class="secondary-button detail-button {{work.imageBroken && !work.originalPath ? 'button-disabled' : ''}}"
         bindtap="editWork"
-        disabled="{{saving || work.imageBroken}}"
+        disabled="{{saving || (work.imageBroken && !work.originalPath)}}"
       >{{labels.edit}}</button>
       <button
         class="primary-button detail-button {{saving || work.imageBroken ? 'button-disabled' : ''}}"
         bindtap="saveWork"
-        disabled="{{saving || work.imageBroken}}"
+        disabled="{{saving || (work.imageBroken && !(showOriginal && work.originalPath))}}"
       >{{saving ? labels.saving : labels.save}}</button>
     </view>
     <button class="secondary-button detail-share" open-type="share" disabled="{{saving}}">{{labels.share}}</button>

@@ -1,0 +1,240 @@
+.compose-page {
+  padding-bottom: 80rpx;
+}
+
+.compose-head {
+  padding: 14rpx 0 8rpx;
+}
+
+.compose-kicker {
+  color: #b07a45;
+  font-size: 22rpx;
+  letter-spacing: 2rpx;
+}
+
+.compose-title {
+  font-size: 48rpx;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-top: 16rpx;
+}
+
+.compose-note {
+  color: #8b8175;
+  font-size: 25rpx;
+  line-height: 1.6;
+  margin-top: 14rpx;
+}
+
+.compose-question {
+  background: #fff;
+  border-radius: 26rpx;
+  margin-top: 22rpx;
+  padding: 24rpx;
+}
+
+.compose-question-head {
+  align-items: center;
+  display: flex;
+  gap: 14rpx;
+}
+
+.compose-question-no {
+  align-items: center;
+  background: #222;
+  border-radius: 50%;
+  color: #fff;
+  display: flex;
+  font-size: 22rpx;
+  height: 40rpx;
+  justify-content: center;
+  width: 40rpx;
+}
+
+.compose-question-text {
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.compose-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+  margin-top: 20rpx;
+}
+
+.compose-option {
+  background: #f7f4ef;
+  border: 2rpx solid transparent;
+  border-radius: 18rpx;
+  flex: 1 1 28%;
+  min-width: 190rpx;
+  padding: 16rpx 18rpx;
+}
+
+.compose-option-active {
+  background: #222;
+  border-color: #222;
+  color: #fff;
+}
+
+.compose-option-label {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.compose-option-hint {
+  color: #9a8e81;
+  display: block;
+  font-size: 20rpx;
+  line-height: 1.4;
+  margin-top: 6rpx;
+}
+
+.compose-option-active .compose-option-hint {
+  color: #c9bbaa;
+}
+
+.compose-pending {
+  background: #efe8de;
+  border-radius: 18rpx;
+  color: #8b8175;
+  font-size: 24rpx;
+  margin-top: 22rpx;
+  padding: 22rpx 24rpx;
+  text-align: center;
+}
+
+.compose-results {
+  margin-top: 30rpx;
+}
+
+.compose-results-title {
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.compose-results-hint {
+  color: #8b8175;
+  font-size: 23rpx;
+  line-height: 1.5;
+  margin-top: 8rpx;
+}
+
+.suggestion-card {
+  background: #fff;
+  border-radius: 26rpx;
+  margin-top: 18rpx;
+  padding: 24rpx;
+}
+
+.suggestion-main {
+  display: flex;
+  gap: 22rpx;
+}
+
+.suggestion-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.suggestion-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.suggestion-reason {
+  color: #6f655b;
+  font-size: 23rpx;
+  line-height: 1.55;
+  margin-top: 10rpx;
+}
+
+.suggestion-meta {
+  color: #9a8e81;
+  font-size: 20rpx;
+  margin-top: 12rpx;
+}
+
+.suggestion-preview {
+  background: #1f1e1c;
+  border-radius: 16rpx;
+  flex: 0 0 150rpx;
+  height: 200rpx;
+  overflow: hidden;
+  position: relative;
+  width: 150rpx;
+}
+
+.suggestion-person {
+  background: rgba(255, 255, 255, .1);
+  border: 2rpx dashed rgba(255, 255, 255, .9);
+  border-radius: 50% 50% 18% 18%;
+  box-sizing: border-box;
+  position: absolute;
+}
+
+.suggestion-preview-wide {
+  height: 112.5rpx;
+}
+
+.suggestion-person.suggestion-subject-box {
+  border-radius: 8rpx;
+}
+
+.suggestion-object.suggestion-object-person {
+  border-radius: 50% 50% 18% 18%;
+}
+
+.suggestion-object {
+  background: rgba(255, 214, 106, .12);
+  border: 2rpx dashed rgba(255, 214, 106, .95);
+  border-radius: 8rpx;
+  box-sizing: border-box;
+  position: absolute;
+}
+
+.suggestion-footer {
+  align-items: center;
+  display: flex;
+  margin-top: 20rpx;
+}
+
+.suggestion-legend {
+  color: #9a8e81;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  font-size: 20rpx;
+  gap: 6rpx;
+  min-width: 0;
+}
+
+.legend-person {
+  color: #6f655b;
+}
+
+.legend-object {
+  color: #b07a45;
+}
+
+.suggestion-start {
+  background: #222;
+  border-radius: 999rpx;
+  color: #fff;
+  font-size: 24rpx;
+  flex: 0 0 auto;
+  height: 68rpx;
+  line-height: 68rpx;
+  margin-left: 16rpx;
+  padding: 0 28rpx;
+}
+
+.compose-back {
+  color: #9a8e81;
+  font-size: 23rpx;
+  margin-top: 40rpx;
+  text-align: center;
+}

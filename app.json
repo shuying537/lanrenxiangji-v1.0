@@ -1,6 +1,7 @@
 {
   "pages": [
     "pages/home/home",
+    "pages/compose/compose",
     "pages/template/template",
     "pages/camera/camera",
     "pages/editor/editor",

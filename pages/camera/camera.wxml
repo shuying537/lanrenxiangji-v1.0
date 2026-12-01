@@ -2,64 +2,296 @@
   <view wx:if="{{!template}}" class="camera-missing">{{labels.missing}}</view>
 
   <block wx:if="{{template}}">
+    <view wx:if="{{!photoPath}}" class="camera-top-bar">
+      <view class="camera-top-button" bindtap="toggleGuide">{{guideVisible ? labels.hideGuide : labels.showGuide}}</view>
+      <view class="camera-top-button" bindtap="toggleGrid">{{gridVisible ? labels.hideGrid : labels.showGrid}}</view>
+      <view class="camera-top-button" bindtap="cycleCountdown">{{countdownSeconds ? countdownSeconds + ' 秒' : '即拍'}}</view>
+      <view class="camera-top-button switch-button" bindtap="switchCamera">{{labels.switchCamera}}</view>
+    </view>
     <view wx:if="{{!photoPath && cameraVisible}}" class="camera-stage" style="width:{{cameraWidth}}px;height:{{cameraHeight}}px">
       <camera class="camera" device-position="{{devicePosition}}" flash="off" binderror="cameraError">
-        <cover-view wx:if="{{guideVisible}}" class="guide-overlay">
-          <cover-view class="guide-safe-area"></cover-view>
-          <cover-view wx:if="{{gridVisible}}" class="guide-grid">
-            <cover-view class="guide-grid-v guide-grid-v1"></cover-view>
-            <cover-view class="guide-grid-v guide-grid-v2"></cover-view>
-            <cover-view class="guide-grid-h guide-grid-h1"></cover-view>
-            <cover-view class="guide-grid-h guide-grid-h2"></cover-view>
+        <cover-view wx:if="{{gridVisible}}" class="guide-grid">
+          <cover-view class="guide-grid-v guide-grid-v1"></cover-view>
+          <cover-view class="guide-grid-v guide-grid-v2"></cover-view>
+          <cover-view class="guide-grid-h guide-grid-h1"></cover-view>
+          <cover-view class="guide-grid-h guide-grid-h2"></cover-view>
+        </cover-view>
+        <cover-view wx:if="{{guideVisible && !freeMode}}" class="guide-overlay">
+          <cover-view wx:if="{{hasRectGuide}}" class="guide-rect-layer">
+            <cover-view wx:if="{{personVisible}}" class="guide-person {{personIsBox ? 'guide-subject-box' : ''}} {{personDimmed ? 'guide-dim' : ''}}" style="{{personStyle}}"></cover-view>
+            <cover-view class="guide-object {{objectIsPerson ? 'guide-object-person' : ''}} {{objectDimmed ? 'guide-dim' : ''}}" style="{{objectStyle}}"></cover-view>
           </cover-view>
-          <cover-view class="guide-caption">{{template.title}}</cover-view>
-          <cover-view class="guide-person {{personGuideClass}}"></cover-view>
-          <cover-view class="guide-label person-label {{personGuideClass}}">{{personGuideLabel}}</cover-view>
-          <cover-view class="guide-object {{objectGuideClass}}"></cover-view>
-          <cover-view class="guide-label object-label {{objectGuideClass}}">{{objectGuideLabel}}</cover-view>
+          <cover-view wx:else class="guide-rect-layer">
+            <cover-view wx:if="{{personVisible}}" class="guide-person {{personGuideClass}} {{personDimmed ? 'guide-dim' : ''}}"></cover-view>
+            <cover-view wx:if="{{personVisible}}" class="guide-label person-label {{personGuideClass}} {{personDimmed ? 'guide-dim' : ''}}">{{personGuideLabel}}</cover-view>
+            <cover-view class="guide-object {{objectGuideClass}} {{objectDimmed ? 'guide-dim' : ''}}"></cover-view>
+            <cover-view class="guide-label object-label {{objectGuideClass}} {{objectDimmed ? 'guide-dim' : ''}}">{{objectGuideLabel}}</cover-view>
+          </cover-view>
         </cover-view>
 
-        <cover-view class="horizon-indicator horizon-{{horizonState}}">{{horizonText}}</cover-view>
+        <cover-view wx:if="{{freeMode && guideVisible}}" class="guide-overlay free-tap-layer" bindtouchend="placeFreeAnchor">
+          <cover-view wx:if="{{freePersonVisible}}" class="guide-person {{personIsBox ? 'guide-subject-box' : ''}}" style="{{freePersonStyle}}"></cover-view>
+          <cover-view class="guide-object {{objectIsPerson ? 'guide-object-person' : ''}}" style="{{freeObjectStyle}}"></cover-view>
+        </cover-view>
 
-        <cover-view class="camera-top-bar">
-          <cover-view class="camera-top-button" bindtap="toggleGuide">{{guideVisible ? labels.hideGuide : labels.showGuide}}</cover-view>
-          <cover-view class="camera-top-button" bindtap="toggleGrid">{{gridVisible ? labels.hideGrid : labels.showGrid}}</cover-view>
-          <cover-view class="camera-top-button switch-button" bindtap="switchCamera">{{labels.switchCamera}}</cover-view>
+        <cover-view wx:if="{{isTaking && burstTotal > 1}}" class="burst-cover">
+          <cover-view class="burst-cover-count">{{labels.burst}} {{burstIndex}} / {{burstTotal}}</cover-view>
+          <cover-view wx:if="{{burstStage === 'select'}}" class="burst-cover-stage">{{labels.burstSelecting}}</cover-view>
+          <cover-view wx:elif="{{burstStage === 'process'}}" class="burst-cover-stage">{{labels.burstProcessing}}</cover-view>
+        </cover-view>
+        <cover-view wx:if="{{countdownRemaining}}" class="countdown-cover">
+          <cover-view class="countdown-number">{{countdownRemaining}}</cover-view>
+          <cover-view class="countdown-hint">再点快门取消</cover-view>
         </cover-view>
       </camera>
     </view>
 
-    <view wx:if="{{!photoPath}}" class="camera-info">
-      <view class="camera-step-row">
-        <text class="camera-step-count">{{labels.step}} {{guideStep + 1}} / {{template.steps.length}}</text>
-        <view class="step-nav">
-          <view class="step-button {{guideStep === 0 ? 'step-button-disabled' : ''}}" bindtap="prevStep">{{labels.previous}}</view>
-          <view class="step-button step-button-next {{guideStep === template.steps.length - 1 ? 'step-button-disabled' : ''}}" bindtap="nextStep">{{labels.next}}</view>
+    <view wx:if="{{!photoPath}}" class="step-cover">
+      <view wx:if="{{!freeMode}}" class="step-cover-main">
+        <view class="step-cover-top">
+          <view class="step-cover-count">{{labels.step}} {{guideStep + 1}} / {{guideCopy.steps.length}}</view>
+          <view wx:if="{{guideStep > 0}}" class="step-cover-prev" bindtap="prevStep">{{labels.previous}}</view>
         </view>
+        <view class="step-cover-text">{{guideCopy.steps[guideStep].text}}</view>
       </view>
-      <view class="camera-step-text">{{template.steps[guideStep]}}</view>
-      <view class="camera-sub-guide">{{labels.photographer}}：{{template.cameraGuide}} · {{labels.ratio}} {{targetRatio}}</view>
+      <view wx:else class="step-cover-main">
+        <view class="step-cover-count">{{labels.freeStepTitle}}</view>
+        <view class="step-cover-text">{{freeStepText}}</view>
+      </view>
+      <view wx:if="{{!freeMode && !isLastStep}}" class="step-cover-next" bindtap="nextStep">{{labels.next}}</view>
+      <view wx:else class="step-cover-last">
+        <view class="step-cover-last-label">{{labels.lastStep}}</view>
+        <view class="step-cover-last-text">{{labels.pressShutter}} ↓</view>
+      </view>
+    </view>
+
+    <view wx:if="{{!photoPath}}" class="camera-info">
+      <view wx:if="{{guideVisible}}" class="camera-guide-legend">
+        <view wx:if="{{freeMode ? freePersonVisible : personVisible}}" class="camera-guide-legend-item"><text class="camera-guide-dot camera-guide-dot-person"></text><text>{{personGuideLabel}}</text></view>
+        <view class="camera-guide-legend-item"><text class="camera-guide-dot camera-guide-dot-object"></text><text>{{objectGuideLabel}}</text></view>
+      </view>
+      <view class="camera-sub-row">
+        <view class="camera-sub-guide">{{labels.photographer}}：{{guideCopy.cameraGuide}} · {{labels.ratio}} {{targetRatio}}</view>
+        <view class="horizon-chip horizon-{{horizonState}}">{{horizonText}}</view>
+      </view>
+      <view wx:if="{{template.burstShots > 1}}" class="burst-prehint">一次快门连拍 {{template.burstShots}} 张，自动选一张</view>
+      <view wx:if="{{composeMode}}" class="camera-compose-hint">{{labels.composeAlternatives}} {{composeIndex + 1}}/{{composeCount}} · {{labels.composeCameraHint}}</view>
+      <view wx:if="{{countdownSeconds && !countdownRemaining}}" class="camera-compose-hint">按快门后等待 {{countdownSeconds}} 秒；切到后台自动取消。</view>
+    </view>
+
+    <view wx:if="{{!photoPath && guideToolsVisible}}" class="guide-tools-sheet">
+      <block wx:if="{{!freeMode}}">
+        <view wx:if="{{composeMode}}" class="guide-tool" bindtap="nextSuggestion">{{labels.composeAlternatives}} {{composeIndex + 1}}/{{composeCount}}</view>
+        <view wx:if="{{!composeMode}}" class="guide-tool" bindtap="mirrorGuide">{{guideMirrored ? labels.mirrorBack : labels.mirror}}</view>
+        <view wx:if="{{canResizeGuide && personVisible}}" class="guide-tool" bindtap="cycleGuideSize">{{labels.guideSizePrefix}}：{{guideSizeLabel}} · {{labels.guideSizeAction}}</view>
+      </block>
+      <block wx:else>
+        <view
+          wx:for="{{freeAnchorOptions}}"
+          wx:key="id"
+          class="guide-tool {{freeAnchor === item.id ? 'guide-tool-active' : ''}}"
+          data-anchor="{{item.id}}"
+          bindtap="selectFreeAnchor"
+        >{{item.label}}</view>
+        <view class="guide-tool guide-tool-save" bindtap="saveCustomComposition">{{labels.saveCustom}}</view>
+      </block>
+      <view class="guide-tool {{freeMode ? 'guide-tool-active' : ''}}" bindtap="toggleFreeMode">{{freeMode ? labels.freeModeExit : labels.freeMode}}</view>
     </view>
 
     <view wx:if="{{!photoPath}}" class="camera-controls">
-      <button class="control-text" bindtap="mirrorGuide">{{guideMirrored ? labels.flipBack : labels.flip}}</button>
-      <button class="shutter {{isTaking ? 'shutter-disabled' : ''}}" bindtap="takePhoto" disabled="{{isTaking}}">
+      <button class="control-text" bindtap="toggleGuideTools">{{guideToolsVisible ? labels.guideToolsClose : labels.guideTools}}</button>
+      <button class="shutter {{isTaking ? 'shutter-disabled' : ''}} {{isLastStep || freeMode ? 'shutter-pulse' : ''}}" bindtap="takePhoto" disabled="{{isTaking}}">
         <view class="shutter-inner"></view>
       </button>
-      <view class="control-placeholder"></view>
+      <button class="control-text control-text-right" bindtap="toggleTips">{{tipsVisible ? labels.tipsClose : labels.tips}}</button>
+    </view>
+
+    <view wx:if="{{!photoPath && tipsVisible}}" class="tips-sheet">
+      <view class="tips-head">
+        <text class="tips-title">{{labels.tipsTitle}}</text>
+        <text class="tips-close" bindtap="toggleTips">{{labels.tipsClose}}</text>
+      </view>
+      <scroll-view class="tips-body" scroll-y>
+        <view class="tips-block tips-block-first">
+          <view class="tips-label">{{labels.photographer}}</view>
+          <view class="tips-text">{{guideCopy.cameraGuide}}</view>
+        </view>
+        <view class="tips-block">
+          <view class="tips-label">{{labels.subject}}</view>
+          <view class="tips-text">{{guideCopy.subjectGuide}}</view>
+        </view>
+        <view class="tips-block">
+          <view class="tips-label">{{labels.focus}}</view>
+          <view class="tips-text">{{guideCopy.focus}}</view>
+        </view>
+        <view class="tips-block tips-block-fallback">
+          <view class="tips-label">{{labels.fallback}}</view>
+          <view class="tips-text">{{guideCopy.fallback}}</view>
+        </view>
+        <view class="tips-block">
+          <view class="tips-label">{{labels.conditions}}</view>
+          <view class="tips-text">{{guideCopy.conditions}}</view>
+        </view>
+      </scroll-view>
     </view>
 
     <view wx:if="{{photoPath}}" class="result-page">
       <view class="result-head">
-        <view class="result-title">{{saved ? labels.saved : labels.preview}}</view>
-        <view class="result-ratio">{{targetRatio}}</view>
+        <view class="result-title {{saved || albumSaved ? 'result-title-saved' : ''}}">{{saved ? labels.saved : (albumSaved ? labels.albumOnly : labels.preview)}}</view>
+        <view class="result-ratio">{{photoRatio || targetRatio}}</view>
       </view>
-      <image class="result-image" mode="aspectFit" src="{{photoPath}}"></image>
+      <view wx:if="{{burstPickText || burstShortText}}" class="burst-result">
+        <text wx:if="{{burstPickText}}" class="burst-result-main">{{burstPickText}}</text>
+        <text wx:if="{{burstShortText}}" class="burst-result-sub">{{burstShortText}}</text>
+      </view>
+      <view wx:if="{{burstCandidates.length > 1}}" class="burst-choices">
+        <view class="burst-choices-title">换一张 · {{burstCandidates.length}} 张候选</view>
+        <view class="burst-choices-row">
+          <button wx:for="{{burstCandidates}}" wx:key="path" class="burst-choice {{burstSelected === index ? 'burst-choice-active' : ''}}" data-index="{{index}}" bindtap="chooseBurst" disabled="{{saving || rescueBusy || burstChoosing}}">
+            <image class="burst-choice-photo" src="{{item.path}}" mode="aspectFit"></image>
+            <view class="burst-choice-label">第 {{index + 1}} 张{{item.recommended ? ' · 推荐' : ''}}{{burstSelected === index ? ' · 当前' : ''}}</view>
+          </button>
+        </view>
+        <view class="burst-choices-note">{{burstChoosing ? '正在重新生成成片…' : '换片会清除当前裁法；已保存的上一张作品仍保留。'}}</view>
+      </view>
+      <view class="result-image-wrap">
+        <image class="result-image" mode="aspectFit" src="{{photoPath}}" bindload="refreshRescueMarkers"></image>
+        <view wx:if="{{!rescueLocked && !burstChoosing}}" class="vision-overlay">
+          <view wx:for="{{visionBoxes}}" wx:key="id" class="vision-box {{item.manual ? 'vision-box-manual' : ''}}" style="{{item.style}}">
+            <text class="vision-box-label">{{item.label}}</text>
+          </view>
+        </view>
+        <view
+          wx:if="{{rescuePickMode}}"
+          class="rescue-pick-layer"
+          bindtouchstart="rescuePickTouchStart"
+          bindtouchend="pickRescueSubject"
+        >
+          <view class="rescue-pick-bar">
+            <view class="rescue-pick-copy">{{rescuePickHint}}</view>
+            <view class="rescue-pick-skip" data-rescue-action="guide" catchtouchend="useGuideSubject">{{labels.rescueUseGuide}}</view>
+            <view class="rescue-pick-close" data-rescue-action="close" catchtouchend="dismissRescuePick">×</view>
+          </view>
+        </view>
+        <view wx:if="{{rescuePersonMarkerStyle && !rescueLocked}}" class="rescue-marker rescue-marker-person" style="{{rescuePersonMarkerStyle}}"></view>
+        <view wx:if="{{rescueObjectMarkerStyle && !rescueLocked}}" class="rescue-marker rescue-marker-object" style="{{rescueObjectMarkerStyle}}"></view>
+        <view wx:if="{{rescueCornerStyle && rescueBoxMode && !rescueLocked}}" class="rescue-marker rescue-marker-object" style="{{rescueCornerStyle}}"></view>
+      </view>
+
+      <view wx:if="{{enhanceApplied}}" class="enhance-row">
+        <text class="enhance-label">{{enhanceLabel}}</text>
+        <button class="enhance-toggle" bindtap="toggleOriginal" disabled="{{saving || rescueBusy || burstChoosing}}">{{showOriginal ? labels.showEnhanced : labels.showOriginal}}</button>
+      </view>
+      <view wx:if="{{showOriginal && enhanceApplied}}" class="quality-original-note">{{labels.qualityOriginalNote}}</view>
+
+      <view wx:if="{{qualityLoading && !showOriginal}}" class="quality-card quality-checking">{{labels.qualityChecking}}</view>
+      <view wx:elif="{{quality && !showOriginal}}" class="quality-card">
+        <view class="quality-head">
+          <text class="quality-kicker">{{labels.qualityTitle}}</text>
+          <text class="quality-verdict {{quality.ok ? 'quality-pass' : 'quality-attention'}}">{{quality.ok ? labels.qualityOk : labels.qualityWarn}}</text>
+        </view>
+        <view class="quality-items">
+          <view wx:for="{{quality.items}}" wx:key="key" class="quality-item quality-{{item.state}}">
+            <view class="quality-dot"></view>
+            <text class="quality-item-label">{{item.label}}</text>
+            <text class="quality-item-text">{{item.text}}</text>
+          </view>
+        </view>
+        <view class="quality-advice">{{quality.advice}}</view>
+      </view>
+
+      <view wx:if="{{rescueVisible}}" class="rescue-card">
+        <view class="rescue-head">
+          <view class="rescue-head-row">
+            <text class="rescue-kicker">{{labels.rescueTitle}}</text>
+            <text class="rescue-badge">{{rescueOptions.length ? labels.rescueBadge : labels.rescueConfirmBadge}}</text>
+          </view>
+          <text class="rescue-sub">{{rescueOptions.length ? labels.rescueSubtitle : labels.rescueSubtitlePick}}</text>
+        </view>
+        <view class="vision-panel">
+          <view class="vision-heading">
+            <text>本地识图 v2 · 照片不上传</text>
+            <button wx:if="{{visionLoading}}" class="vision-retry" bindtap="cancelRescueRecognition">取消识别</button>
+            <button wx:elif="{{visionAvailable}}" class="vision-retry" bindtap="startRescueDetection" disabled="{{saving || rescueBusy || rescueLocked || burstChoosing}}">重新识别</button>
+          </view>
+          <view class="vision-status">{{visionStatusText}}</view>
+          <view wx:if="{{visionLoading}}" class="vision-status">已等待 {{visionElapsed}} 秒 · 最多等待 15 秒 · 下方可继续编辑、保存或重拍</view>
+          <view wx:if="{{visionStage}}" class="vision-status">识别步骤：{{visionStage}}</view>
+          <button wx:if="{{visionStage && !visionLoading}}" class="vision-manual" bindtap="copyVisionDiagnostics">复制识别诊断 · 不含照片</button>
+          <view wx:if="{{visionCandidates.length && !rescueLocked}}" class="vision-candidates">
+            <button wx:for="{{visionCandidates}}" wx:key="id" class="vision-candidate" data-id="{{item.id}}" bindtap="chooseDetectedSubject" disabled="{{saving || rescueBusy || burstChoosing}}">{{item.label}}{{item.faceOnly ? ' · 框选身体' : ''}}</button>
+            <button wx:if="{{visionCanUseAll}}" class="vision-candidate" bindtap="useAllDetectedPeople" disabled="{{saving || rescueBusy || burstChoosing}}">保留全部人物</button>
+            <button class="vision-candidate" bindtap="clearDetectedSubjects" disabled="{{saving || rescueBusy || burstChoosing}}">识别不准？清除并手动框选</button>
+          </view>
+          <button class="vision-manual" bindtap="startRescueBox" disabled="{{saving || rescueBusy || rescueLocked || burstChoosing}}">手动框选范围 · 点两个对角</button>
+        </view>
+        <view class="rescue-roles">
+          <view
+            wx:for="{{rescueRoleOptions}}"
+            wx:key="id"
+            class="rescue-role {{item.active ? 'rescue-role-active' : ''}} {{item.confirmed ? 'rescue-role-confirmed' : ''}} {{rescueLocked ? 'rescue-role-locked' : ''}}"
+            data-role="{{item.id}}"
+            bindtap="selectRescueRole"
+          >
+            <text class="rescue-role-label">{{item.label}}</text>
+            <text class="rescue-role-state">{{item.state}}</text>
+          </view>
+          <view class="rescue-role-guide {{rescueLocked ? 'rescue-role-locked' : ''}}" bindtap="useGuideSubject">{{labels.rescueUseGuide}}</view>
+        </view>
+        <view wx:if="{{!rescueOptions.length}}" class="rescue-prompt">
+          <view class="rescue-prompt-title">{{rescuePromptText === labels.rescueNoCrop ? '当前不建议继续裁切' : labels.rescueConfirmTitle}}</view>
+          <view class="rescue-prompt-text">{{rescuePromptText}}</view>
+          <view class="rescue-prompt-actions">
+            <button class="rescue-prompt-button rescue-prompt-primary" bindtap="startRescuePick">{{labels.rescuePickAction}}</button>
+            <button class="rescue-prompt-button" bindtap="useGuideSubject">{{labels.rescueUseGuide}}</button>
+          </view>
+        </view>
+        <block wx:if="{{rescueOptions.length}}">
+          <view wx:if="{{qualityLightWarn}}" class="rescue-light-hint">{{labels.rescueLightHint}}</view>
+          <view class="rescue-preview {{rescueRatioClass === 'wide' ? 'rescue-preview-wide' : ''}}">
+            <image class="rescue-photo" mode="aspectFill" src="{{rescueOriginalPath}}"></image>
+            <view class="rescue-window" style="{{rescueWindowStyle}}"></view>
+            <view wx:if="{{rescueSubjectStyle}}" class="rescue-subject" style="{{rescueSubjectStyle}}"></view>
+            <view wx:if="{{appliedLabel}}" class="rescue-applied">{{labels.rescueAppliedPrefix}}{{appliedLabel}}</view>
+            <view wx:if="{{rescueBusy}}" class="rescue-busy">{{labels.rescueBusy}}</view>
+          </view>
+          <view class="rescue-options">
+            <view
+              wx:for="{{rescueOptions}}"
+              wx:key="id"
+              class="rescue-option {{rescueIndex === index ? 'rescue-option-active' : ''}}"
+              data-index="{{index}}"
+              bindtap="selectRescue"
+            >
+              <view class="rescue-option-thumb-wrap">
+                <image wx:if="{{item.previewPath}}" class="rescue-option-thumb" mode="aspectFill" src="{{item.previewPath}}"></image>
+                <view wx:elif="{{item.previewFailed}}" class="rescue-option-thumb rescue-option-thumb-empty">无预览</view>
+                <view wx:else class="rescue-option-thumb rescue-option-thumb-empty">生成中…</view>
+              </view>
+              <view class="rescue-option-label">{{item.label}}</view>
+              <view class="rescue-option-desc">{{item.desc}}</view>
+            </view>
+          </view>
+          <view wx:if="{{appliedLabel}}" class="rescue-hint">{{labels.rescueReplaceHint}}</view>
+          <view class="rescue-actions">
+            <button class="secondary-button rescue-button" bindtap="resetRescue" disabled="{{saving || rescueBusy || !appliedLabel}}">{{labels.rescueReset}}</button>
+            <button class="primary-button rescue-button" bindtap="applyRescue" disabled="{{saving || rescueBusy}}">{{rescueBusy ? labels.rescueBusy : labels.rescueApply}}</button>
+          </view>
+        </block>
+        <view wx:if="{{straightenAbs}}" class="straighten-row">
+          <view class="straighten-copy">
+            <view class="straighten-title">{{labels.straightenTitle}}</view>
+            <view class="straighten-sub">{{labels.straightenSub}}{{straightenAbs}}°</view>
+          </view>
+          <button class="straighten-action {{straightenApplied ? 'straighten-action-done' : ''}}" bindtap="applyStraighten" disabled="{{saving || rescueBusy || straightenApplied}}">{{straightenApplied ? labels.straightenToast : labels.straightenApply}}</button>
+        </view>
+      </view>
+
       <view class="result-note">{{labels.resultNote}}</view>
       <view class="result-actions">
-        <button class="secondary-button result-button {{saving ? 'button-disabled' : ''}}" bindtap="retake" disabled="{{saving}}">{{labels.retake}}</button>
-        <button class="secondary-button result-button {{saving ? 'button-disabled' : ''}}" bindtap="openEditor" disabled="{{saving}}">{{labels.edit}}</button>
-        <button class="primary-button result-button {{saving ? 'button-disabled' : ''}}" bindtap="savePhoto" disabled="{{saving}}">{{saving ? labels.saving : (saved ? labels.saveAgain : labels.save)}}</button>
+        <button class="secondary-button result-button {{saving || rescueBusy || burstChoosing ? 'button-disabled' : ''}}" bindtap="retake" disabled="{{saving || rescueBusy || burstChoosing}}">{{labels.retake}}</button>
+        <button class="secondary-button result-button {{saving || rescueBusy || burstChoosing ? 'button-disabled' : ''}}" bindtap="openEditor" disabled="{{saving || rescueBusy || burstChoosing}}">{{labels.edit}}</button>
+        <button class="primary-button result-button {{saving || rescueBusy || burstChoosing ? 'button-disabled' : ''}}" bindtap="savePhoto" disabled="{{saving || rescueBusy || burstChoosing}}">{{saving ? labels.saving : (saved ? labels.saveAgain : (albumSaved ? labels.saveRecord : labels.save))}}</button>
       </view>
     </view>
 
@@ -70,4 +302,7 @@
   </block>
 
   <canvas type="2d" id="cropCanvas" class="crop-canvas"></canvas>
+  <canvas type="2d" id="qualityCanvas" class="quality-canvas"></canvas>
+  <canvas type="2d" id="selectCanvas" class="quality-canvas"></canvas>
+  <canvas type="2d" id="rescueCanvas" class="quality-canvas"></canvas>
 </view>

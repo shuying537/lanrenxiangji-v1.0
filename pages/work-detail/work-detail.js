@@ -3,6 +3,7 @@ const { getWorks } = require('../../utils/storage');
 const { decorateWork } = require('../../utils/format');
 const { saveToAlbum, showAlbumDeniedModal } = require('../../utils/album');
 const { track } = require('../../utils/analytics');
+const { isEditableRecipe } = require('../../utils/image');
 
 Page({
   data: {
@@ -10,6 +11,7 @@ Page({
     template: null,
     notFound: false,
     saving: false,
+    showOriginal: false,
     errorMessage: '',
     canOpenSettings: false,
     labels: {
@@ -71,13 +73,18 @@ Page({
       return;
     }
     const view = decorateWork(work);
+    if (this.data.work && this.data.work.photoPath !== work.photoPath) this.imageBroken = false;
     view.imageBroken = !!this.imageBroken;
     const template = templates.find((item) => item.id === work.templateId) || null;
-    this.setData({ work: view, template, notFound: false });
+    this.setData({ work: view, template, notFound: false, showOriginal: false });
     wx.setNavigationBarTitle({ title: template ? template.shortTitle : '作品详情' });
   },
 
   onImageError() {
+    if (this.data.showOriginal) {
+      this.setData({ showOriginal: false, errorMessage: '保留的原片无法读取，已返回成片。' });
+      return;
+    }
     this.imageBroken = true;
     if (this.data.work) {
       this.setData({ work: Object.assign({}, this.data.work, { imageBroken: true }) });
@@ -94,17 +101,23 @@ Page({
 
   editWork() {
     const { work } = this.data;
-    if (!work || work.imageBroken) return;
+    if (!work || (work.imageBroken && !work.originalPath)) return;
+    const editable = work.originalPath && isEditableRecipe(work.editRecipe);
     wx.navigateTo({
-      url: `/pages/editor/editor?src=${encodeURIComponent(work.photoPath)}&templateId=${encodeURIComponent(work.templateId || '')}&ratio=${work.ratio}&workId=${work.id}`
+      url: `/pages/editor/editor?src=${encodeURIComponent(editable ? work.originalPath : work.photoPath)}&templateId=${encodeURIComponent(work.templateId || '')}&ratio=${work.ratio}&workId=${work.id}`
     });
+  },
+
+  toggleOriginal() {
+    if (!this.data.work || !this.data.work.originalPath || this.data.saving) return;
+    this.setData({ showOriginal: !this.data.showOriginal });
   },
 
   saveWork() {
     const { work } = this.data;
-    if (!work || work.imageBroken || this.data.saving) return;
+    if (!work || (work.imageBroken && !(this.data.showOriginal && work.originalPath)) || this.data.saving) return;
     this.setData({ saving: true, errorMessage: '', canOpenSettings: false });
-    saveToAlbum(work.photoPath)
+    saveToAlbum(this.data.showOriginal && work.originalPath ? work.originalPath : work.photoPath)
       .then(() => {
         this.setData({ saving: false });
         wx.showToast({ title: '已保存', icon: 'success' });

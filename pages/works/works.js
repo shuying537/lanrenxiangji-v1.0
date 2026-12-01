@@ -4,15 +4,18 @@ const {
   getRecentIds,
   getWorks,
   removeWork,
-  clearFavoritesAndRecent
+  clearFavoritesAndRecent,
+  clearCustoms
 } = require('../../utils/storage');
 const { decorateWork } = require('../../utils/format');
+const { clearEvents } = require('../../utils/analytics');
 
 Page({
   data: {
     favorites: [],
     recentTemplates: [],
     works: [],
+    moreOpen: false,
     labels: {
       title: '我的',
       favorites: '收藏模板',
@@ -21,19 +24,23 @@ Page({
       emptyFavorites: '还没有收藏模板，去发现页挑一个吧。',
       emptyRecent: '还没有使用过模板。',
       emptyWorks: '拍一张照片，作品会显示在这里。',
-      stats: '数据看板',
-      statsSub: '查看本机模板浏览、拍摄、保存和分享转化',
+      more: '更多',
+      moreSub: '本机使用统计、隐私与清理',
+      moreExpand: '展开',
+      moreCollapse: '收起',
+      stats: '本机使用统计',
+      statsSub: '浏览、拍摄、构图补救、保存和分享，只在本机统计',
       shootAgain: '再次拍摄',
       delete: '删除',
       deleteTitle: '删除作品',
       deleteContent: '确定删除这条作品记录吗？本机缓存的照片也会一起删除。',
       missing: '照片已丢失',
       privacyTitle: '隐私说明',
-      privacyText: '照片只保存在本机：拍摄、编辑和作品记录都在当前设备完成，不会上传服务器。收藏、最近使用和作品记录缓存在本机，最多保留 30 件作品。',
+      privacyText: '照片只保存在本机：拍摄、编辑、人体与人脸范围检测都在当前设备完成，不会上传服务器。识图仅辅助裁切，不识别身份，不保存人脸关键点或识别框。收藏、最近使用、自定义构图和作品记录缓存在本机，最多保留 30 件作品。',
       clear: '清空本地记录',
       confirmClear: '清空',
       clearTitle: '清空本地记录',
-      clearContent: '会清空收藏、最近使用和作品记录，并删除本机缓存的照片；不会删除手机相册里的照片。',
+      clearContent: '会清空收藏、最近使用、自定义构图、作品和本机统计，并删除本机缓存的照片；不会删除手机相册里的照片。',
       cleared: '已清空'
     }
   },
@@ -71,6 +78,10 @@ Page({
 
   openStats() {
     wx.navigateTo({ url: '/pages/stats/stats' });
+  },
+
+  toggleMore() {
+    this.setData({ moreOpen: !this.data.moreOpen });
   },
 
   shootAgain(event) {
@@ -119,6 +130,8 @@ Page({
         if (!res.confirm) return;
         getWorks().forEach((work) => removeWork(work.id));
         clearFavoritesAndRecent();
+        clearCustoms();
+        clearEvents();
         this.brokenImages = {};
         this.refresh();
         wx.showToast({ title: this.data.labels.cleared, icon: 'success' });

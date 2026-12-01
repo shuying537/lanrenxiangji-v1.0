@@ -2,8 +2,14 @@
 
 <view wx:if="{{template}}" class="page template-page">
   <view class="detail-visual shot-preview {{template.visualClass}}">
-    <view class="mock-person"></view>
-    <view class="mock-landmark"></view>
+    <image
+      wx:if="{{template.sampleImage && !sampleBroken}}"
+      class="detail-image"
+      mode="aspectFit"
+      src="{{template.sampleImage}}"
+      binderror="onSampleError"
+    ></image>
+    <view wx:else class="preview-missing">{{labels.missingImage}}</view>
     <view class="visual-badge">{{template.categoryName}}</view>
   </view>
 
@@ -21,30 +27,61 @@
     </view>
   </view>
 
+  <view class="quick-card">
+    <view class="quick-row">
+      <view class="quick-item">
+        <view class="quick-label">{{labels.quickWho}}</view>
+        <view class="quick-value">{{template.people}} · {{template.difficulty}}</view>
+      </view>
+      <view class="quick-item">
+        <view class="quick-label">{{labels.quickTime}}</view>
+        <view class="quick-value">{{labels.quickTimeValue}}</view>
+      </view>
+    </view>
+    <view class="quick-env">
+      <view class="quick-label">{{labels.quickEnv}}</view>
+      <view class="quick-value">{{template.conditions}}</view>
+    </view>
+    <view wx:if="{{template.burstShots > 1}}" class="quick-env">
+      <view class="quick-label">{{labels.quickShoot}}</view>
+      <view class="quick-value">连拍 {{template.burstShots}} 张 · 自动选优 · 拍完自动调整</view>
+    </view>
+  </view>
+
   <view class="sample-card">
     <view class="sample-head">
-      <view>
+      <view class="sample-copy">
         <view class="sample-title">{{labels.sampleTitle}}</view>
         <view class="sample-note">{{labels.sampleNote}}</view>
       </view>
-      <text class="sample-tag">{{template.orientation}}</text>
+      <view class="sample-controls">
+        <text class="sample-tag">{{previewGuide.ratio}}</text>
+        <button class="sample-guide-toggle" bindtap="toggleSampleGuide">{{sampleGuideVisible ? labels.sampleHideGuide : labels.sampleShowGuide}}</button>
+      </view>
     </view>
-    <view class="sample-visual shot-preview {{template.visualClass}}">
+    <view class="sample-visual shot-preview {{template.visualClass}}" style="padding-bottom:{{previewGuide.paddingBottom}};">
       <image
         wx:if="{{template.sampleImage && !sampleBroken}}"
         class="sample-image"
-        mode="aspectFill"
+        mode="aspectFit"
         src="{{template.sampleImage}}"
         binderror="onSampleError"
       ></image>
       <block wx:else>
-        <view class="mock-person"></view>
-        <view class="mock-landmark"></view>
+        <view class="preview-missing">{{labels.missingImage}}</view>
       </block>
-      <view class="sample-grid-line sample-grid-v1"></view>
-      <view class="sample-grid-line sample-grid-v2"></view>
-      <view class="sample-grid-line sample-grid-h1"></view>
-      <view class="sample-grid-line sample-grid-h2"></view>
+      <view wx:if="{{sampleGuideVisible}}" class="sample-guide-layer">
+        <view class="sample-grid-line sample-grid-v1"></view>
+        <view class="sample-grid-line sample-grid-v2"></view>
+        <view class="sample-grid-line sample-grid-h1"></view>
+        <view class="sample-grid-line sample-grid-h2"></view>
+        <view wx:if="{{previewGuide.personVisible}}" class="sample-person {{previewGuide.personIsBox ? 'sample-subject-box' : ''}}" style="{{previewGuide.personStyle}}"></view>
+        <view class="sample-object {{previewGuide.objectIsPerson ? 'sample-object-person' : ''}}" style="{{previewGuide.objectStyle}}"></view>
+      </view>
+    </view>
+    <view class="sample-legend">
+      <view wx:if="{{previewGuide.personVisible}}" class="sample-legend-item"><text class="sample-legend-dot sample-legend-person"></text><text>{{previewGuide.personLabel}}</text></view>
+      <view class="sample-legend-item"><text class="sample-legend-dot sample-legend-object"></text><text>{{previewGuide.objectLabel}}</text></view>
     </view>
   </view>
 
@@ -89,12 +126,15 @@
 
   <view class="steps-block">
     <view class="guide-title">{{labels.steps}}</view>
-    <view wx:for="{{template.steps}}" wx:key="*this" class="step-row">
+    <view wx:for="{{template.steps}}" wx:key="text" class="step-row">
       <view class="step-number">{{index + 1}}</view>
-      <text class="step-text">{{item}}</text>
+      <text class="step-text">{{item.text}}</text>
     </view>
   </view>
 
+</view>
+
+<view wx:if="{{template}}" class="detail-action-bar">
   <button class="primary-button start-button" bindtap="startCamera">{{labels.start}}</button>
   <button class="secondary-button share-button" open-type="share">{{labels.share}}</button>
 </view>

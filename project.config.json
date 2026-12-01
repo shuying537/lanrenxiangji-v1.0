@@ -11,14 +11,32 @@
       "disablePlugins": [],
       "outputPath": ""
     },
-    "useCompilerPlugins": false
+    "useCompilerPlugins": false,
+    "compileWorklet": false,
+    "uploadWithSourceMap": true,
+    "packNpmManually": false,
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "condition": false
   },
   "compileType": "miniprogram",
   "simulatorPluginLibVersion": {},
   "packOptions": {
-    "ignore": [],
+    "ignore": [
+      {
+        "value": "tests",
+        "type": "folder"
+      },
+      {
+        "value": ".learnings",
+        "type": "folder"
+      }
+    ],
     "include": []
   },
-  "appid": "wxd30c562786adfdb3",
-  "editorSetting": {}
+  "appid": "wx9eeedebf3d934c04",
+  "editorSetting": {},
+  "isGameTourist": false
 }

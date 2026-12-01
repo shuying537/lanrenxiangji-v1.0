@@ -9,6 +9,15 @@
     <button class="album-entry" bindtap="openAlbum">{{labels.albumEntry}}</button>
   </view>
 
+  <view class="compose-entry" bindtap="openCompose">
+    <view class="compose-entry-top">
+      <text class="compose-entry-kicker">{{labels.composeKicker}}</text>
+      <text class="compose-entry-arrow">{{labels.composeAction}}</text>
+    </view>
+    <view class="compose-entry-title">{{labels.composeTitle}}</view>
+    <view class="compose-entry-desc">{{labels.composeDesc}}</view>
+  </view>
+
   <view class="featured-card" bindtap="openFeatured">
     <view class="featured-copy">
       <text class="eyebrow">{{labels.featured}}</text>
@@ -17,8 +26,6 @@
       <view class="featured-link">{{labels.start}}</view>
     </view>
     <view class="shot-preview featured-preview {{featured.visualClass}}">
-      <view class="mock-person"></view>
-      <view class="mock-landmark"></view>
       <image
         wx:if="{{!featured.imageBroken}}"
         class="preview-image"
@@ -28,7 +35,34 @@
         data-scope="featured"
         binderror="onImageError"
       ></image>
+      <view wx:else class="preview-missing">{{labels.missingImage}}</view>
     </view>
+  </view>
+
+  <view wx:if="{{customs.length}}" class="custom-section">
+    <view class="custom-section-head">
+      <view class="section-title small-title">{{labels.myCompositions}}</view>
+      <view class="custom-section-note">{{labels.myCompositionsNote}}</view>
+    </view>
+    <scroll-view class="custom-scroll" scroll-x>
+      <view class="custom-row">
+        <view
+          wx:for="{{customs}}"
+          wx:key="id"
+          class="custom-card custom-card-{{item.ratioClass}}"
+          data-id="{{item.id}}"
+          bindtap="openCustom"
+        >
+          <view class="custom-thumb custom-thumb-{{item.ratioClass}}">
+            <view class="custom-object {{item.objectIsPerson ? 'custom-object-person' : ''}}" style="{{item.objectStyle}}"></view>
+            <view wx:if="{{item.personVisible}}" class="custom-person {{item.personIsBox ? 'custom-subject-box' : ''}}" style="{{item.personStyle}}"></view>
+            <view class="custom-delete" data-id="{{item.id}}" catchtap="deleteCustom">×</view>
+          </view>
+          <view class="custom-name">{{item.name}}</view>
+          <view class="custom-sub">{{item.ratio}} · {{item.peopleText}}</view>
+        </view>
+      </view>
+    </scroll-view>
   </view>
 
   <view class="section-head">
@@ -57,8 +91,6 @@
       bindtap="openTemplate"
     >
       <view class="shot-preview {{item.visualClass}}">
-        <view class="mock-person"></view>
-        <view class="mock-landmark"></view>
         <image
           wx:if="{{!item.imageBroken}}"
           class="preview-image"
@@ -68,12 +100,17 @@
           data-id="{{item.id}}"
           binderror="onImageError"
         ></image>
+        <view wx:else class="preview-missing">{{labels.missingImage}}</view>
       </view>
       <view class="template-meta">
         <view class="template-title">{{item.shortTitle}}</view>
         <view class="template-tags"><text>{{item.people}}</text><text>{{item.orientation}}</text></view>
       </view>
     </view>
+  </view>
+
+  <view wx:if="{{activeCategory === 'all'}}" class="more-toggle" bindtap="toggleAll">
+    {{showAll ? labels.collapse : allToggleLabel}}
   </view>
 
   <view wx:if="{{recentTemplates.length}}" class="recent-section">

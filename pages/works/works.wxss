@@ -160,10 +160,48 @@
   padding: 0 0 0 12rpx;
 }
 
-.stats-entry {
+.more-panel {
+  padding-bottom: 12rpx;
+}
+
+.more-head {
   align-items: center;
   display: flex;
   justify-content: space-between;
+}
+
+.more-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.more-sub {
+  color: #9a8e81;
+  font-size: 22rpx;
+  line-height: 1.5;
+  margin-top: 7rpx;
+}
+
+.more-toggle-text {
+  color: #8b8175;
+  flex: 0 0 auto;
+  font-size: 23rpx;
+  margin-left: 16rpx;
+}
+
+.stats-row {
+  align-items: center;
+  border-top: 1rpx solid #efe8df;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 22rpx;
+  padding-top: 22rpx;
+}
+
+.stats-row-title {
+  color: #413b35;
+  font-size: 27rpx;
+  font-weight: 700;
 }
 
 .stats-entry-copy {

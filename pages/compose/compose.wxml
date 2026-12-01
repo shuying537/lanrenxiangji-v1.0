@@ -1,0 +1,77 @@
+<view class="page compose-page">
+  <view class="compose-head">
+    <text class="compose-kicker">{{labels.kicker}}</text>
+    <view class="compose-title">{{labels.title}}</view>
+    <view class="compose-note">{{labels.note}}</view>
+  </view>
+
+  <view class="compose-question">
+    <view class="compose-question-head">
+      <text class="compose-question-no">1</text>
+      <text class="compose-question-text">{{labels.questionWho}}</text>
+    </view>
+    <view class="compose-options">
+      <view
+        wx:for="{{subjects}}"
+        wx:key="id"
+        class="compose-option {{subject === item.id ? 'compose-option-active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="selectSubject"
+      >
+        <text class="compose-option-label">{{item.label}}</text>
+        <text class="compose-option-hint">{{item.hint}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="compose-question">
+    <view class="compose-question-head">
+      <text class="compose-question-no">2</text>
+      <text class="compose-question-text">{{labels.questionScene}}</text>
+    </view>
+    <view class="compose-options">
+      <view
+        wx:for="{{scenes}}"
+        wx:key="id"
+        class="compose-option {{scene === item.id ? 'compose-option-active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="selectScene"
+      >
+        <text class="compose-option-label">{{item.label}}</text>
+        <text class="compose-option-hint">{{item.hint}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{!suggestions.length}}" class="compose-pending">{{labels.pending}}</view>
+
+  <view wx:if="{{suggestions.length}}" id="compose-results" class="compose-results">
+    <view class="compose-results-head">
+      <view class="compose-results-title">{{labels.resultTitle}}</view>
+      <view class="compose-results-hint">{{subjectLabel}} · {{sceneLabel}}｜{{labels.resultHint}}</view>
+    </view>
+
+    <view wx:for="{{suggestions}}" wx:key="suggestionId" class="suggestion-card">
+      <view class="suggestion-main">
+        <view class="suggestion-copy">
+          <view class="suggestion-title">{{item.title}}</view>
+          <view class="suggestion-reason">{{item.problem}}</view>
+          <view class="suggestion-meta">{{item.orientation}} · {{item.people}} · 适合{{item.sceneLabel}}</view>
+        </view>
+        <view class="suggestion-preview {{item.previewGuide.ratioClass === 'wide' ? 'suggestion-preview-wide' : ''}}">
+          <view wx:if="{{item.previewGuide.personVisible}}" class="suggestion-person {{item.previewGuide.personIsBox ? 'suggestion-subject-box' : ''}}" style="{{item.previewGuide.personStyle}}"></view>
+          <view class="suggestion-object {{item.previewGuide.objectIsPerson ? 'suggestion-object-person' : ''}}" style="{{item.previewGuide.objectStyle}}"></view>
+        </view>
+      </view>
+      <view class="suggestion-footer">
+        <view class="suggestion-legend">
+          <text wx:if="{{item.previewGuide.personVisible}}" class="legend-person">{{item.previewGuide.personLabel}}</text>
+          <text class="legend-object">{{item.previewGuide.objectLabel}}</text>
+        </view>
+        <view class="suggestion-start" data-index="{{index}}" bindtap="startWithSuggestion">{{labels.start}} →</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="compose-back" bindtap="backToHome">{{labels.fallback}}</view>
+</view>
